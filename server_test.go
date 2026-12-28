@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/csv"
 	"encoding/json"
 	"net/http/httptest"
 	"os"
@@ -135,5 +136,32 @@ func TestTamperedFileBlocksWrites(t *testing.T) {
 	}
 	if code, _, _ := call(t, s2, "POST", "/api/voucher/cancel", `{"number":"SV-2027-0001","reason":"x"}`); code != 409 {
 		t.Fatal("write accepted on a broken chain", code)
+	}
+}
+
+// Review: a bill on two vouchers is two CSV rows; its total, paid, outstanding
+// and unmapped amounts must appear once, or a spreadsheet sum counts it twice.
+func TestCSVCountsEachBillOnce(t *testing.T) {
+	s, _ := testServer(t)
+	call(t, s, "PUT", "/api/settings", `{"operatorName":"T","prefix":"SV","defaultCurrency":"PHP","confirmAheadDays":3}`)
+	call(t, s, "PUT", "/api/supplier", `{"supplier":{"name":"Vans","kind":"transport"}}`)
+	for range 2 {
+		if code, _, raw := call(t, s, "POST", "/api/voucher", `{"supplierId":"S-001","service":"transport","leadGuest":"Maria Santos","adults":2,"start":"2027-03-10","vehicle":"Van","pickup":"Airport","billing":"operator","currency":"PHP"}`); code != 200 {
+			t.Fatal(raw)
+		}
+	}
+	if code, _, raw := call(t, s, "POST", "/api/bill", `{"supplierId":"S-001","invoiceNo":"IV-77","date":"2027-03-01","currency":"PHP","total":"6,000","lines":[{"number":"SV-2027-0001","amount":"3500"},{"number":"SV-2027-0002","amount":"2,250.50"}]}`); code != 200 {
+		t.Fatal(raw)
+	}
+	_, _, text := call(t, s, "GET", "/api/bills.csv", "")
+	rows, err := csv.NewReader(strings.NewReader(text)).ReadAll()
+	if err != nil || len(rows) != 3 {
+		t.Fatal(err, text)
+	}
+	if rows[1][5] != "6,000.00" || rows[1][7] != "6,000.00" || rows[1][8] != "249.50" {
+		t.Fatal(rows[1])
+	}
+	if rows[2][5] != "" || rows[2][6] != "" || rows[2][7] != "" || rows[2][8] != "" || rows[2][10] != "SV-2027-0002" || rows[2][11] != "2,250.50" {
+		t.Fatal("second line repeats the bill's amounts:", rows[2])
 	}
 }

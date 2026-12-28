@@ -206,7 +206,8 @@ func WaLink(phoneDigits, text string) string {
 	if phoneDigits == "" {
 		return ""
 	}
-	return "https://wa.me/" + phoneDigits + "?text=" + url.QueryEscape(text)
+	// %20, not "+", for a space: the form WhatsApp's own click-to-chat example uses.
+	return "https://wa.me/" + phoneDigits + "?text=" + strings.ReplaceAll(url.QueryEscape(text), "+", "%20")
 }
 
 // Reply is a supplier's WhatsApp reply read back into its parts.

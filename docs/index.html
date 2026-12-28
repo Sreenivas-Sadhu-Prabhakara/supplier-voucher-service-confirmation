@@ -49,8 +49,8 @@
       <li>a bill for a voucher the supplier has not reported as used</li>
       <li>a bill for a cancelled voucher</li>
       <li>a bill for a voucher that told the supplier the guest pays directly</li>
-      <li>a voucher billed on more than one bill</li>
     </ul>
+    <p>A voucher billed on more than one bill, a bill for a no-show, and a bill for a voucher with no agreed amount are flagged in amber.</p>
     <p>Payments are recorded against bills, and the tool refuses a payment larger than what is still owed.</p>
     <p><strong>It keeps the register in one order that cannot be quietly changed.</strong> Every entry is linked to the one before it with a SHA-256 hash. If someone edits, removes or reorders an entry in the data file, the check names the first entry where the chain breaks, and the tool refuses to record anything new until the backup is put back. A mistake is corrected with a new entry, such as an amendment, a voided bill or a reversed payment, and the original stays visible.</p>
 

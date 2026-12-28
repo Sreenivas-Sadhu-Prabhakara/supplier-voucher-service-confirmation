@@ -162,7 +162,7 @@ func TestReplayOrderDoesNotChangeTotals(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	ok(r.MarkSent(a.Number, false, "whatsapp", at(12)))
+	ok(r.MarkSent(a.Number, a.Rev, false, "whatsapp", at(12)))
 	in := hotelInput()
 	in.Reason, in.Rooms = "two rooms", 2
 	_, _, err := r.Amend(a.Number, in, at(12))

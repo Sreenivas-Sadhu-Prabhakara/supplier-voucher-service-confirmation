@@ -484,12 +484,20 @@ func (r *Register) Amend(number string, in VoucherInput, now time.Time) (Revisio
 
 var channels = map[string]bool{"whatsapp": true, "email": true, "printed": true, "other": true}
 
-// MarkSent records that the operator says they sent the latest revision, or
-// the cancellation notice. It is the operator's statement, labelled so.
-func (r *Register) MarkSent(number string, cancellation bool, channel string, now time.Time) error {
+// MarkSent records that the operator says they sent revision rev (which must
+// be the latest), or the cancellation notice. It is the operator's statement,
+// labelled so. The revision is checked, so a screen left open on revision 1
+// cannot mark revision 2 sent after someone amends the voucher elsewhere.
+func (r *Register) MarkSent(number string, rev int, cancellation bool, channel string, now time.Time) error {
 	v, err := r.find(now, number)
 	if err != nil {
 		return err
+	}
+	if !cancellation && rev != v.Latest.Rev {
+		if rev == 0 {
+			return fmt.Errorf("say which revision of %s you sent; the latest is revision %d", v.Number, v.Latest.Rev)
+		}
+		return fmt.Errorf("you are marking revision %d of %s sent, but revision %d has replaced it: send revision %d and mark that one", rev, v.Number, v.Latest.Rev, v.Latest.Rev)
 	}
 	if !channels[channel] {
 		return fmt.Errorf("%q is not a way of sending: use whatsapp, email, printed or other", channel)

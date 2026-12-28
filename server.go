@@ -240,15 +240,18 @@ func (s *Server) handleCSV(w http.ResponseWriter, r *http.Request) {
 			voided = "VOID: " + inv.Voided.Reason
 		}
 		head := []string{inv.ID, inv.Supplier, inv.InvoiceNo, string(inv.Date), string(inv.Currency), inv.Total.String(), inv.Paid.String(), inv.Outstanding.String(), inv.Unmapped.String(), voided}
-		for _, l := range inv.Lines {
+		for i, l := range inv.Lines {
+			if i == 1 { // bill-level amounts once per bill, so summing a column in a spreadsheet does not count a bill twice
+				head[5], head[6], head[7], head[8] = "", "", "", ""
+			}
 			v := byNumber[l.Number]
 			flags := []string{}
 			for _, f := range v.Flags {
 				flags = append(flags, f.Text)
 			}
 			row := append(append([]string{}, head...), l.Number, l.Amount.String(), v.Latest.Agreed.String(), v.Billed.String(), v.Status, strings.Join(flags, " | "))
-			for i := range row {
-				row[i] = csvSafe(row[i])
+			for j := range row {
+				row[j] = csvSafe(row[j])
 			}
 			_ = c.Write(row)
 		}
@@ -339,11 +342,12 @@ func (s *Server) handleAmend(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleSent(w http.ResponseWriter, r *http.Request) {
 	type req struct {
 		Number       string `json:"number"`
+		Rev          int    `json:"rev"`
 		Cancellation bool   `json:"cancellation"`
 		Channel      string `json:"channel"`
 	}
 	write(s, w, r, func(reg *voucher.Register, in req, now time.Time) (any, error) {
-		return in, reg.MarkSent(in.Number, in.Cancellation, in.Channel, now)
+		return in, reg.MarkSent(in.Number, in.Rev, in.Cancellation, in.Channel, now)
 	})
 }
 

@@ -66,7 +66,7 @@ func TestStaleRevisionAndUnsentCancellationShowRed(t *testing.T) {
 	if !hasFlag(v, "not-sent") || v.Status != "Prepared, not marked sent" {
 		t.Fatal(v.Status, v.Flags)
 	}
-	if err := r.MarkSent(a.Number, false, "whatsapp", day0); err != nil {
+	if err := r.MarkSent(a.Number, a.Rev, false, "whatsapp", day0); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := r.Confirm(ConfirmInput{Number: a.Number, SupplierRef: "HX-77"}, day0); err != nil {
@@ -88,7 +88,7 @@ func TestStaleRevisionAndUnsentCancellationShowRed(t *testing.T) {
 	if v.Status == "Confirmed by supplier" {
 		t.Fatal("rev 1's confirmation carried over to rev 2")
 	}
-	if err := r.MarkSent(a.Number, true, "whatsapp", at(1)); err == nil {
+	if err := r.MarkSent(a.Number, 0, true, "whatsapp", at(1)); err == nil {
 		t.Fatal("cancellation notice for a live voucher accepted")
 	}
 	if _, err := r.CancelVoucher(a.Number, "Trip off", at(2)); err != nil {
@@ -97,7 +97,7 @@ func TestStaleRevisionAndUnsentCancellationShowRed(t *testing.T) {
 	if v = voucherView(t, r, at(2), a.Number); !hasFlag(v, "cancel-not-sent") {
 		t.Fatal(v.Flags)
 	}
-	if err := r.MarkSent(a.Number, true, "whatsapp", at(2)); err != nil {
+	if err := r.MarkSent(a.Number, 0, true, "whatsapp", at(2)); err != nil {
 		t.Fatal(err)
 	}
 	if v = voucherView(t, r, at(2), a.Number); hasFlag(v, "cancel-not-sent") || v.Status != "Cancelled" {
@@ -114,7 +114,7 @@ func TestStaleRevisionAndUnsentCancellationShowRed(t *testing.T) {
 func TestPastServiceWithoutRedemptionIsFlagged(t *testing.T) {
 	r := fixture(t)
 	a := issue(t, r, hotelInput())
-	_ = r.MarkSent(a.Number, false, "email", day0)
+	_ = r.MarkSent(a.Number, a.Rev, false, "email", day0)
 	_, _ = r.Confirm(ConfirmInput{Number: a.Number, ConfirmedBy: "Front desk"}, day0)
 	if v := voucherView(t, r, at(11), a.Number); hasFlag(v, "no-redemption") {
 		t.Fatal("check-out day itself is not yet past")
@@ -204,7 +204,7 @@ func TestMessageAndReply(t *testing.T) {
 		t.Error("the agreed amount was printed without ShowAmount")
 	}
 	link := WaLink("919845012345", "a b&c")
-	if link != "https://wa.me/919845012345?text=a+b%26c" {
+	if link != "https://wa.me/919845012345?text=a%20b%26c" || WaLink("1", "1+1") != "https://wa.me/1?text=1%2B1" {
 		t.Fatal(link)
 	}
 	if WaLink("", "x") != "" {
@@ -224,5 +224,25 @@ func TestMessageAndReply(t *testing.T) {
 	}
 	if s := Stamp(voucherView(t, r, day0, a.Number), 1); s != "" {
 		t.Fatal(s)
+	}
+}
+
+// Review: a screen left open on revision 1 must not mark revision 2 sent
+// after the voucher was amended in another tab.
+func TestMarkSentRefusesASupersededRevision(t *testing.T) {
+	r := fixture(t)
+	a := issue(t, r, hotelInput())
+	in := hotelInput()
+	in.Rooms, in.Reason = 2, "Two rooms"
+	if _, _, err := r.Amend(a.Number, in, day0); err != nil {
+		t.Fatal(err)
+	}
+	mustErr(t, r.MarkSent(a.Number, 1, false, "whatsapp", day0), "revision 2 has replaced it")
+	mustErr(t, r.MarkSent(a.Number, 0, false, "whatsapp", day0), "say which revision")
+	if v := voucherView(t, r, day0, a.Number); len(v.SentRevs) != 0 {
+		t.Fatal("a refused mark was recorded", v.SentRevs)
+	}
+	if err := r.MarkSent(a.Number, 2, false, "whatsapp", day0); err != nil {
+		t.Fatal(err)
 	}
 }

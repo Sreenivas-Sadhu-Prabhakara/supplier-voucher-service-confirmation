@@ -14,9 +14,8 @@ Part of **Open MSME**, a catalog of free, open-source tools for micro and small 
   - a bill for a voucher not reported as used
   - a bill for a cancelled voucher
   - a bill for a voucher that told the supplier the guest pays directly
-  - a voucher billed on more than one bill
 
-  It tracks payments and what is still to pay, and refuses an overpayment. Bills and vouchers export as CSV.
+  It flags in amber a voucher billed on more than one bill, a bill for a no-show, and a bill for a voucher with no agreed amount to check it against. It tracks payments and what is still to pay, and refuses an overpayment. Bills and vouchers export as CSV.
 - **Detects changes to the register.** The data file is append-only and SHA-256 hash-chained (canonical form `svsc-entry-v1`). A verify step re-walks the chain and names the first entry that was edited, removed or reordered. While the chain is broken, the tool refuses every write.
 
 ## Who it's for

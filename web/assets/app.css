@@ -127,3 +127,5 @@ table.log td.mono { font-family: var(--mono); }
   #print-area.print-only { display: block; color: #000; }
   #print-area .preview { border: none; background: #fff; }
 }
+/* Scrolled-to messages and cards must land below the 54px sticky top bar, not under it. */
+.flash, #voucher-detail, .bcard { scroll-margin-top: 64px; }

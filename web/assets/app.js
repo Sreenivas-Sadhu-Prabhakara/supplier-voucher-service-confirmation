@@ -395,7 +395,7 @@
         append(f, el("p", "hint", v.cancelled ? "Record that you sent the cancellation notice." : (v.sentRevs.indexOf(r.rev) >= 0 ? "Revision " + r.rev + " is already marked sent. Mark it again only if you sent it again another way." : "Revision " + r.rev + " is prepared, not marked sent.")),
           append(el("div", "row2"), labelled("How you sent it", ch), el("div", "")),
           append(el("div", "btnrow"), button(label, "btn ghost", function () {
-            api("POST", "api/voucher/sent", { number: v.number, cancellation: !!v.cancelled, channel: ch.value }).then(function () { return load(); }).then(function () { flash("Recorded as sent by you.", "ok"); }).catch(fail);
+            api("POST", "api/voucher/sent", { number: v.number, rev: r.rev, cancellation: !!v.cancelled, channel: ch.value }).then(function () { return load(); }).then(function () { flash("Recorded as sent by you.", "ok"); }).catch(fail);
           })));
         holder.appendChild(f);
       }

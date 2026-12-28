@@ -10,7 +10,7 @@ import (
 func TestChainVerifiesAndNamesTheBreak(t *testing.T) {
 	r := fixture(t)
 	a := issue(t, r, hotelInput())
-	if err := r.MarkSent(a.Number, false, "whatsapp", day0); err != nil {
+	if err := r.MarkSent(a.Number, a.Rev, false, "whatsapp", day0); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := r.RecordInvoice(invoiceInput("S-001", "B1", "12500", a.Number, "12500"), at(12)); err != nil {
