@@ -1,0 +1,16 @@
+# the built binary
+/supplier-voucher-service-confirmation
+/supplier-voucher-service-confirmation.exe
+
+# the voucher register holds guest names and supplier bills: never commit it
+*-data.json
+*-data.json.tmp-*
+*.pdf
+*.csv
+
+.tmp/
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

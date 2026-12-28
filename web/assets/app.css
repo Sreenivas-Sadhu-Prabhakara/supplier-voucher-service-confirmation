@@ -1,0 +1,129 @@
+/* Supplier Voucher & Service-Confirmation Issuer: the few components the
+   shared kit does not carry. Built from the kit's tokens, so both themes work.
+   No inline style attributes anywhere: the page's CSP would drop them. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+
+textarea, input[type=date], input[type=search], input[type=tel], input[type=email] {
+  width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
+textarea { resize: vertical; }
+textarea:focus, input:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); white-space: pre-line; }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+.flash[data-level="warn"] { border-left: 3px solid var(--warn); color: var(--ink); }
+
+.banner { font-size: .92rem; font-weight: 600; border-radius: 8px; padding: 12px 14px; margin: 16px 0 0;
+  border: 1px solid var(--bad); border-left: 4px solid var(--bad); background: var(--surface); color: var(--bad); }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.toggles { display: grid; gap: 8px; margin: 0 0 14px; }
+.toggles label { display: flex; gap: 9px; align-items: baseline; font-size: .87rem; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--surface-2); cursor: pointer; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+/* totals strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 140px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; min-width: 0; }
+.counts .c .n { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); }
+
+/* attention items */
+ul.items { list-style: none; padding: 0; margin: 0; }
+ul.items li { border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 8px;
+  background: var(--surface); padding: 10px 12px; margin: 0 0 8px; font-size: .9rem; }
+ul.items li.bad { border-left-color: var(--bad); }
+ul.items li.empty { border-left-color: var(--line-2); color: var(--ink-3); }
+ul.items li .ref { font-family: var(--mono); font-weight: 700; }
+ul.items li .what { color: var(--ink-3); font-size: .82rem; }
+ul.items li .txt { display: block; color: var(--ink); margin-top: 2px; }
+ul.items li button { margin-top: 6px; }
+
+/* status chip */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .72rem;
+  padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.chip.ok { color: var(--ok); }
+.chip.bad { color: var(--bad); }
+.chip.warn { color: var(--warn); }
+
+/* voucher cards: stacked, never a wide table, so a phone shows everything */
+.vcard { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 12px 14px; margin: 0 0 10px; }
+.vcard .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.vcard .num { font-family: var(--mono); font-weight: 700; }
+.vcard .meta { font-size: .86rem; color: var(--ink-2); margin: 4px 0 0; overflow-wrap: anywhere; }
+.vcard ul.flags { margin: 8px 0 0; padding-left: 18px; font-size: .84rem; }
+.vcard ul.flags li { margin: 2px 0; color: var(--ink-2); }
+.vcard ul.flags li.bad { color: var(--bad); }
+.vcard .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.small { font: inherit; font-size: .8rem; cursor: pointer; padding: 6px 10px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); text-decoration: none; display: inline-block; }
+.small:hover { border-color: var(--ink-3); text-decoration: none; }
+.small.danger { color: var(--bad); }
+
+/* the open voucher */
+.detail { border: 2px solid var(--tool); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 18px; background: var(--surface); }
+.detail h3 { margin: 0 0 6px; font-size: 1.05rem; overflow-wrap: anywhere; }
+.preview { border: 1px dashed var(--line-2); border-radius: 8px; padding: 12px 14px; background: var(--surface-2); margin: 10px 0; }
+.preview .stamp { color: var(--bad); font-weight: 800; }
+.preview dl { margin: 0; }
+.preview .pl { display: grid; grid-template-columns: 9.5em 1fr; gap: 2px 10px; padding: 2px 0; font-size: .88rem; }
+.preview .pl dt { color: var(--ink-3); }
+.preview .pl dd { margin: 0; overflow-wrap: anywhere; }
+.preview .ph { font-weight: 700; margin: 8px 0 2px; font-size: .9rem; }
+.preview .pp { font-size: .88rem; margin: 0; overflow-wrap: anywhere; }
+.inline-form { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.inline-form .row2 { margin-bottom: 4px; }
+.revs { font-size: .84rem; color: var(--ink-2); }
+.revs li { margin: 3px 0; }
+
+/* bill lines and bill cards */
+.bline { display: grid; grid-template-columns: 1fr 10em auto; gap: 8px; align-items: end; margin: 0 0 8px; }
+.bline .field { margin: 0; }
+.bcard { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 0 0 10px; background: var(--surface); }
+.bcard.void { opacity: .75; }
+.bcard.void .num { text-decoration: line-through; }
+.bcard .num { font-family: var(--mono); font-weight: 700; }
+.bcard dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px 14px; margin: 8px 0 0; }
+.bcard dt { font-size: .7rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.bcard dd { margin: 0; font-variant-numeric: tabular-nums; font-size: .9rem; overflow-wrap: anywhere; }
+.bcard ul { margin: 8px 0 0; padding-left: 18px; font-size: .85rem; color: var(--ink-2); }
+.bcard ul li.bad { color: var(--bad); }
+.bcard ul li.rev { text-decoration: line-through; color: var(--ink-3); }
+
+.tablewrap { overflow-x: auto; }
+table.log { width: 100%; }
+table.log td { font-size: .8rem; }
+table.log td.mono { font-family: var(--mono); }
+#data-file-full { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.print-only { display: none; }
+
+@media (max-width: 620px) {
+  .row2, .row3 { grid-template-columns: 1fr; }
+  .bline { grid-template-columns: 1fr 1fr; }
+  .bline .small { grid-column: 1 / -1; justify-self: start; }
+  .preview .pl { grid-template-columns: 1fr; gap: 0; padding: 4px 0; }
+  .brand .tag { display: none; }
+  /* The log stacks each entry with its labels: no row is cut off at the edge. */
+  table.log thead { display: none; }
+  table.log tr { display: block; border-top: 1px solid var(--line); padding: 6px 0; }
+  table.log td { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; border: none; padding: 2px 0; overflow-wrap: anywhere; }
+  table.log td::before { content: attr(data-label); color: var(--ink-3); }
+}
+
+@media print {
+  body > *:not(main), main > *:not(#print-area) { display: none !important; }
+  #print-area.print-only { display: block; color: #000; }
+  #print-area .preview { border: none; background: #fff; }
+}

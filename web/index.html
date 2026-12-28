@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Supplier Voucher &amp; Service-Confirmation Issuer · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Supplier Vouchers <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tour operators, DMCs &amp; travel agents · India and the Philippines</p>
+    <h1>Numbered supplier vouchers, tied to every supplier bill</h1>
+    <p class="lede">Issue a numbered voucher to each hotel, transporter or activity supplier, send it on WhatsApp yourself, record what the supplier says back, and check every bill against the voucher it is for.</p>
+    <div class="who">
+      <span class="pill">Hotels · transport · activities</span>
+      <span class="pill">Runs on your machine · nothing is sent by this tool</span>
+    </div>
+  </section>
+
+  <p class="banner bad" id="chain-banner" role="alert" hidden></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="attention" aria-pressed="true">Needs attention</button>
+    <button type="button" data-tab="issue" aria-pressed="false">Issue a voucher</button>
+    <button type="button" data-tab="vouchers" aria-pressed="false">Vouchers</button>
+    <button type="button" data-tab="replies" aria-pressed="false">Supplier replies</button>
+    <button type="button" data-tab="bills" aria-pressed="false">Supplier bills</button>
+    <button type="button" data-tab="suppliers" aria-pressed="false">Suppliers</button>
+    <button type="button" data-tab="data" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── attention ───────── -->
+  <section class="card panel" id="panel-attention">
+    <h2>What needs attention today</h2>
+    <p class="hint" id="as-of"></p>
+    <div id="totals"></div>
+    <ul class="items" id="attention-list"></ul>
+    <p class="note">This list is worked out from what is recorded here and nothing else. A voucher you sent from somewhere else, a supplier reply you have not recorded, or a bill you have not entered cannot appear in it. "Sent" and "confirmed" are what you recorded; this tool never sends a message or hears from a supplier itself.</p>
+  </section>
+
+  <!-- ───────── issue / amend ───────── -->
+  <section class="card panel" id="panel-issue" hidden>
+    <h2 id="issue-title">Issue a voucher</h2>
+    <p class="note" id="amend-note" hidden></p>
+    <form id="voucher-form" autocomplete="off" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="v-supplier">Supplier</label>
+          <select id="v-supplier" required></select>
+        </div>
+        <div class="field">
+          <label for="v-service">Service</label>
+          <select id="v-service">
+            <option value="hotel">Hotel room</option>
+            <option value="transport">Transport</option>
+            <option value="activity">Activity or sightseeing</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="v-lead">Lead guest <span class="hint">as on their ID</span></label>
+          <div class="inp"><input type="text" id="v-lead" maxlength="80" required placeholder="Full name"></div>
+        </div>
+        <div class="field">
+          <label for="v-ref">Your booking reference <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="v-ref" maxlength="40" placeholder="Your file number"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="v-guests">Other guests <span class="hint">one name per line, optional</span></label>
+        <textarea id="v-guests" rows="2"></textarea>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="v-adults">Adults</label>
+          <div class="inp"><input type="number" id="v-adults" min="1" max="500" step="1" inputmode="numeric"></div>
+        </div>
+        <div class="field">
+          <label for="v-children">Children</label>
+          <div class="inp"><input type="number" id="v-children" min="0" max="500" step="1" inputmode="numeric"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="v-start" id="v-start-label">Check-in</label>
+          <div class="inp"><input type="date" id="v-start"></div>
+        </div>
+        <div class="field" id="f-end">
+          <label for="v-end" id="v-end-label">Check-out</label>
+          <div class="inp"><input type="date" id="v-end"></div>
+        </div>
+      </div>
+      <p class="hint" id="v-nights" aria-live="polite"></p>
+
+      <div class="svc" data-svc="hotel">
+        <div class="row2">
+          <div class="field">
+            <label for="v-roomtype">Room type</label>
+            <div class="inp"><input type="text" id="v-roomtype" maxlength="80" placeholder="e.g. Deluxe double"></div>
+          </div>
+          <div class="field">
+            <label for="v-rooms">Rooms</label>
+            <div class="inp"><input type="number" id="v-rooms" min="1" max="200" step="1" inputmode="numeric"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="v-meal">Meal plan <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="v-meal" maxlength="80" placeholder="e.g. Breakfast only"></div>
+        </div>
+      </div>
+      <div class="svc" data-svc="transport" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="v-vehicle">Vehicle</label>
+            <div class="inp"><input type="text" id="v-vehicle" maxlength="80" placeholder="e.g. Sedan with driver"></div>
+          </div>
+          <div class="field">
+            <label for="v-ptime">Pick-up time <span class="hint">24-hour, optional</span></label>
+            <div class="inp"><input type="text" id="v-ptime" maxlength="5" placeholder="07:30" inputmode="numeric"></div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="v-pickup">Pick-up place</label>
+            <div class="inp"><input type="text" id="v-pickup" maxlength="120"></div>
+          </div>
+          <div class="field">
+            <label for="v-drop">Drop place <span class="hint">optional</span></label>
+            <div class="inp"><input type="text" id="v-drop" maxlength="120"></div>
+          </div>
+        </div>
+      </div>
+      <div class="svc" data-svc="activity" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="v-activity">Activity</label>
+            <div class="inp"><input type="text" id="v-activity" maxlength="120"></div>
+          </div>
+          <div class="field">
+            <label for="v-atime">Time <span class="hint">24-hour, optional</span></label>
+            <div class="inp"><input type="text" id="v-atime" maxlength="5" placeholder="09:00" inputmode="numeric"></div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="v-details" id="v-details-label">Details <span class="hint">optional</span></label>
+        <textarea id="v-details" rows="2" maxlength="400"></textarea>
+      </div>
+      <div class="field">
+        <label for="v-incl">Included <span class="hint">one item per line; anything not listed is not covered</span></label>
+        <textarea id="v-incl" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label for="v-billing">Who pays the supplier</label>
+        <select id="v-billing">
+          <option value="">Choose one</option>
+          <option value="operator">Bill us for everything on the voucher</option>
+          <option value="operator-extras-guest">Bill us for the inclusions only; guest pays extras</option>
+          <option value="guest">The guest pays the supplier directly</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="v-billnote">Billing note to the supplier <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="v-billnote" maxlength="200" placeholder="e.g. Send the bill within 7 days of check-out"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="v-currency">Currency</label>
+          <select id="v-currency">
+            <option value="INR">INR, Indian rupee</option>
+            <option value="PHP">PHP, Philippine peso</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="v-agreed">Agreed amount <span class="hint">what you expect to be billed; bills are checked against it</span></label>
+          <div class="inp"><input type="text" id="v-agreed" inputmode="decimal" placeholder="e.g. 12,500.00"></div>
+        </div>
+      </div>
+      <div class="toggles">
+        <label for="v-show"><input type="checkbox" id="v-show"> Print the agreed amount on the voucher</label>
+      </div>
+      <div class="field" id="f-reason" hidden>
+        <label for="v-reason">What changed <span class="hint">the supplier sees this</span></label>
+        <div class="inp"><input type="text" id="v-reason" maxlength="200"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="v-submit">Issue the voucher</button>
+        <button class="btn ghost" type="button" id="v-reset">Clear the form</button>
+      </div>
+      <p class="note">The number is given by the register, in order, and is never reused. An issued voucher is never edited: an amendment is a new revision with its own check code, and the old one stays, marked superseded.</p>
+    </form>
+  </section>
+
+  <!-- ───────── vouchers ───────── -->
+  <section class="card panel" id="panel-vouchers" hidden>
+    <h2>Vouchers</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="vl-filter">Show</label>
+        <select id="vl-filter">
+          <option value="open">Open: not yet used, no-show or cancelled</option>
+          <option value="all">All vouchers</option>
+          <option value="flagged">Only those with something to look at</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="vl-search">Find <span class="hint">number, guest or supplier</span></label>
+        <div class="inp"><input type="search" id="vl-search"></div>
+      </div>
+    </div>
+    <div id="voucher-detail"></div>
+    <div id="voucher-list"></div>
+  </section>
+
+  <!-- ───────── replies ───────── -->
+  <section class="card panel" id="panel-replies" hidden>
+    <h2>Record what a supplier told you</h2>
+    <p class="hint">Suppliers cannot reach this tool: it runs on your machine only. Their answer comes back to you, on WhatsApp or by phone, and you record it here. Each voucher asks them to reply with its number and its check code, which ties the reply to the exact revision they hold.</p>
+    <div class="field">
+      <label for="r-text">Paste the supplier's WhatsApp reply</label>
+      <textarea id="r-text" rows="2" placeholder="CONFIRMED SV-2027-0001 K7Q9XM HX-5531"></textarea>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="r-parse">Read the reply into the form</button></div>
+
+    <form id="reply-form" autocomplete="off" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="r-action">The supplier says</label>
+          <select id="r-action">
+            <option value="confirm">Booking confirmed</option>
+            <option value="used">Service used (redeemed)</option>
+            <option value="no-show">Guest did not show</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="r-number">Voucher number</label>
+          <div class="inp"><input type="text" id="r-number" maxlength="20" placeholder="SV-2027-0001"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="r-code">Check code <span class="hint">from their reply; leave empty if they did not give it</span></label>
+          <div class="inp"><input type="text" id="r-code" maxlength="6" autocapitalize="characters"></div>
+        </div>
+        <div class="field r-confirm">
+          <label for="r-ref">Their confirmation number</label>
+          <div class="inp"><input type="text" id="r-ref" maxlength="60"></div>
+        </div>
+      </div>
+      <div class="field r-confirm">
+        <label for="r-by">Who confirmed <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="r-by" maxlength="80"></div>
+      </div>
+      <div class="row2 r-redeem" hidden>
+        <div class="field">
+          <label for="r-on">Date the supplier gives for it</label>
+          <div class="inp"><input type="date" id="r-on"></div>
+        </div>
+        <div class="field">
+          <label for="r-via">How they told you</label>
+          <select id="r-via">
+            <option value="whatsapp-reply">WhatsApp reply</option>
+            <option value="call">Phone call</option>
+            <option value="signed-copy">Signed voucher copy</option>
+            <option value="email">Email</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="field r-redeem" hidden>
+        <label for="r-note">Note <span class="hint">optional, e.g. stayed 2 of 3 nights</span></label>
+        <div class="inp"><input type="text" id="r-note" maxlength="300"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record it</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── bills ───────── -->
+  <section class="card panel" id="panel-bills" hidden>
+    <h2>Supplier bills</h2>
+    <div id="bill-totals"></div>
+    <h3 class="sub">Record a bill</h3>
+    <form id="bill-form" autocomplete="off" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="b-supplier">Supplier</label>
+          <select id="b-supplier"></select>
+        </div>
+        <div class="field">
+          <label for="b-no">Their bill number</label>
+          <div class="inp"><input type="text" id="b-no" maxlength="40"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="b-date">Bill date</label>
+          <div class="inp"><input type="date" id="b-date"></div>
+        </div>
+        <div class="field">
+          <label for="b-currency">Currency</label>
+          <select id="b-currency">
+            <option value="INR">INR</option>
+            <option value="PHP">PHP</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-total">Bill total</label>
+          <div class="inp"><input type="text" id="b-total" inputmode="decimal" placeholder="as printed"></div>
+        </div>
+      </div>
+      <p class="hint">Which vouchers is it for? Every bill must map to at least one voucher. Any part of the total not tied to a voucher is shown in red until you dispute it or find the voucher.</p>
+      <div id="b-lines"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="b-addline">Add another voucher</button></div>
+      <div class="field">
+        <label for="b-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="b-note" maxlength="300"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record the bill</button></div>
+    </form>
+    <h3 class="sub">Bills recorded</h3>
+    <div class="btnrow"><a class="btn ghost" href="api/bills.csv" download="supplier-bills.csv">Download bills and vouchers as CSV</a></div>
+    <div id="bill-list"></div>
+  </section>
+
+  <!-- ───────── suppliers ───────── -->
+  <section class="card panel" id="panel-suppliers" hidden>
+    <h2>Suppliers</h2>
+    <form id="supplier-form" autocomplete="off" novalidate>
+      <input type="hidden" id="s-id">
+      <div class="row2">
+        <div class="field">
+          <label for="s-name">Name</label>
+          <div class="inp"><input type="text" id="s-name" maxlength="100"></div>
+        </div>
+        <div class="field">
+          <label for="s-kind">Kind</label>
+          <select id="s-kind">
+            <option value="hotel">Hotel or resort</option>
+            <option value="transport">Transport</option>
+            <option value="activity">Activity</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="s-phone">WhatsApp number <span class="hint">with the country code: +91 98450 12345, +63 917 123 4567</span></label>
+          <div class="inp"><input type="tel" id="s-phone" maxlength="24"></div>
+        </div>
+        <div class="field">
+          <label for="s-city">City <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="s-city" maxlength="80"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="s-email">Email <span class="hint">optional</span></label>
+          <div class="inp"><input type="email" id="s-email" maxlength="100"></div>
+        </div>
+        <div class="field">
+          <label for="s-notes">Notes <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="s-notes" maxlength="300"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="s-submit">Add the supplier</button>
+        <button class="btn ghost" type="button" id="s-reset">Clear</button>
+      </div>
+      <p class="note">Editing a supplier changes new vouchers and the WhatsApp number used from now on. A voucher already issued keeps the supplier's name as it was when issued.</p>
+    </form>
+    <div id="supplier-list"></div>
+  </section>
+
+  <!-- ───────── settings and data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Settings and data</h2>
+    <h3 class="sub">Your business, as printed on every voucher</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="o-name">Business name</label>
+        <div class="inp"><input type="text" id="o-name" maxlength="100"></div>
+      </div>
+      <div class="field">
+        <label for="o-phone">Phone <span class="hint">optional</span></label>
+        <div class="inp"><input type="tel" id="o-phone" maxlength="40"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="o-email">Email <span class="hint">optional</span></label>
+        <div class="inp"><input type="email" id="o-email" maxlength="100"></div>
+      </div>
+      <div class="field">
+        <label for="o-address">Address <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="o-address" maxlength="200"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="o-prefix">Voucher prefix</label>
+        <div class="inp"><input type="text" id="o-prefix" maxlength="6" autocapitalize="characters"></div>
+      </div>
+      <div class="field">
+        <label for="o-currency">Usual currency</label>
+        <select id="o-currency">
+          <option value="INR">INR</option>
+          <option value="PHP">PHP</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="o-ahead">Chase confirmation <span class="hint">days before the service</span></label>
+        <div class="inp"><input type="number" id="o-ahead" min="0" max="60" step="1"></div>
+      </div>
+    </div>
+    <p class="hint">How many days ahead an unconfirmed voucher turns red is this tool's own convention (3 by default), not anybody's rule. Set what suits your suppliers.</p>
+    <div class="btnrow"><button class="btn primary" type="button" id="o-save">Save settings</button></div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file on this machine, readable only by your own user account. It holds guest names and supplier bills. Back it up by copying the file. Nothing is uploaded anywhere.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+    <h3 class="sub">Is the register intact?</h3>
+    <p class="hint">Every entry is chained to the one before it with a SHA-256 hash. If any recorded entry is edited, removed or reordered in the file, the check below names the first entry where the chain breaks, and the tool refuses to record anything new until the backup is put back.</p>
+    <div id="chain-status"></div>
+    <h3 class="sub">Everything recorded, in order</h3>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown log">
+        <thead><tr><th>#</th><th>Recorded</th><th>What</th><th>Of</th><th>Hash</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- print-only voucher preview -->
+  <section id="print-area" class="print-only" aria-hidden="true"></section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your vouchers stay on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

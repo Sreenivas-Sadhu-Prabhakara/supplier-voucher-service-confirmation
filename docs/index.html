@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Supplier Voucher &amp; Service-Confirmation Issuer · Open MSME</title>
+<meta name="description" content="A free, offline tool for tour operators and travel agents in India and the Philippines: issue numbered service vouchers to hotels, transport and activity suppliers, record each supplier's confirmation and redemption, and tie every supplier bill to the voucher it is for.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Supplier Vouchers <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tour operators, DMCs &amp; travel agents · India and the Philippines</p>
+    <h1>Numbered supplier vouchers, tied to every supplier bill</h1>
+    <p class="lede">A hotel told over WhatsApp has nothing to look up when the guest arrives, and a bill that turns up a month later has nothing to be checked against. This tool gives every booked service a numbered voucher, keeps track of what each supplier said back, and checks every supplier bill against the voucher it is for.</p>
+    <div class="who">
+      <span class="pill">Hotels · transport · activities</span>
+      <span class="pill">One binary, runs on your own machine</span>
+      <span class="pill">Nothing is sent by the tool</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>It issues numbered vouchers.</strong> One voucher per supplier per service: a hotel stay, a transfer, an activity. Each voucher has the guest names, the number of guests, the dates written so that nobody can misread them (<code>Tue 05 Jan 2027</code>, never <code>05/01</code>, which means a different day in India and in the Philippines), the rooms, vehicle or activity, what is included, and who pays. The register gives the number, in order (<code>SV-2027-0001</code>, <code>SV-2027-0002</code> and so on), and never uses a number twice, even after a cancellation.</p>
+    <p><strong>It prepares the message, and you send it.</strong> For each voucher you get the text of a WhatsApp message, a <code>wa.me</code> link that opens WhatsApp on your own phone or computer with that text filled in, a PDF to attach, and a print view. The tool cannot send anything and does not try to. A voucher is "prepared" until you mark it as sent, and the screen always says that this was your own record.</p>
+    <p><strong>It records what suppliers say back.</strong> Every voucher asks the supplier to reply <code>CONFIRMED</code>, <code>REDEEMED</code> or <code>NOSHOW</code>, followed by the voucher number and a six-character check code. You paste the reply in, and the tool reads it and ties it to the exact revision the supplier holds. Suppliers cannot reach the tool themselves, because it runs only on your machine.</p>
+    <p><strong>It handles changes and leaves the old version in place.</strong> An issued voucher is never edited. An amendment is a new revision with a new check code, and it says what changed and which revision it replaces. The old revision stays in the register, stamped superseded. If the supplier was sent revision 1 and revision 2 has not been marked sent, the voucher shows in red.</p>
+    <p><strong>It ties bills to vouchers.</strong> When a supplier bill arrives, you record it against the vouchers it is for. The tool refuses a bill that is not tied to any voucher, a voucher that belongs to another supplier, a bill in a different currency from its voucher, a bill number already recorded (<code>INV-001</code> and <code>inv 001</code> count as the same number), and voucher lines that add up to more than the bill. Some cases are recorded but flagged in red:</p>
+    <ul>
+      <li>any part of a bill that no voucher covers</li>
+      <li>a bill above the agreed amount</li>
+      <li>a bill for a voucher the supplier has not reported as used</li>
+      <li>a bill for a cancelled voucher</li>
+      <li>a bill for a voucher that told the supplier the guest pays directly</li>
+      <li>a voucher billed on more than one bill</li>
+    </ul>
+    <p>Payments are recorded against bills, and the tool refuses a payment larger than what is still owed.</p>
+    <p><strong>It keeps the register in one order that cannot be quietly changed.</strong> Every entry is linked to the one before it with a SHA-256 hash. If someone edits, removes or reorders an entry in the data file, the check names the first entry where the chain breaks, and the tool refuses to record anything new until the backup is put back. A mistake is corrected with a new entry, such as an amendment, a voided bill or a reversed payment, and the original stays visible.</p>
+
+    <h2>Who it's for</h2>
+    <p>Tour operators, destination management companies (DMCs) and travel agents in <strong>India</strong> and the <strong>Philippines</strong> who book hotels, cars and activities for their guests and settle with the suppliers afterwards. It handles rupees (INR) and pesos (PHP). Every amount is kept in paise or centavos as a whole number, so there are no rounding drifts.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>Every name, number and amount below is invented for this page.</p>
+    <ol>
+      <li>Voucher <code>SV-2027-0001</code> goes to "Hotel Example" for Asha Rao and two others (2 adults, 1 child). Check-in is Tue 05 Jan 2027 and check-out Fri 08 Jan 2027, which the tool counts as 3 nights. The booking is 2 deluxe doubles with breakfast, billed to the operator for the inclusions only, at an agreed INR 1,00,000.00.</li>
+      <li>The operator opens WhatsApp from the voucher, sends it, and marks it sent. The hotel replies <code>CONFIRMED SV-2027-0001 TTAAPC HX5531</code>, and the reply is recorded against revision 1.</li>
+      <li>The guest adds a night, and revision 2 goes out (check-out Sat 09 Jan 2027, 4 nights, agreed INR 1,33,333.33). Until revision 2 is marked sent, the voucher shows in red: "The supplier holds revision 1; revision 2 replaced it and is not marked sent."</li>
+      <li>The hotel bills INR 1,40,000.00 before reporting the stay as used. The tool records the bill and flags it twice: it was billed before any use was reported, and it is INR 1,40,000.00 − 1,33,333.33 = <strong>INR 6,666.67 over</strong> the agreed amount.</li>
+      <li>A cab bill of INR 2,950.00 is tied to a transfer voucher agreed at INR 2,450.00. The remaining <strong>INR 500.00</strong> is shown as "not tied to any voucher" until it is explained. After a payment of INR 2,000.00, INR 950.00 is still to pay, and a payment of INR 1,000.00 is refused.</li>
+    </ol>
+
+    <h2>The rules it implements</h2>
+    <p>No statute or regulator prescribes what a supplier voucher must contain, and this tool does not claim to follow one. The voucher layout is this tool's own working layout, and it lives in one file (<code>internal/voucher/layout.go</code>). The only outside conventions it relies on are these:</p>
+    <ul>
+      <li><strong>WhatsApp click-to-chat</strong>: <code>https://wa.me/&lt;number&gt;?text=&lt;urlencoded text&gt;</code>. The number is the full international number, without a plus sign, zeros, brackets or dashes. The tool builds the link this way, and refuses a number typed without its <code>+</code> country code, because a local number such as 0917… would open a chat with somebody else. <em>Source: WhatsApp Help Center, "How to use click to chat", faq.whatsapp.com/5913398998672934, read 29 Dec 2026.</em></li>
+      <li><strong>PDF base fonts</strong> (Courier, WinAnsi encoding). The PDF uses only those fonts. Text they cannot show, such as Devanagari, is refused with the character named, and the browser's print view is offered instead. <em>The tool's own choice, based on PDF 1.4.</em></li>
+    </ul>
+    <p>Two figures are this tool's own conventions, not anybody's rule. An unconfirmed voucher turns red 3 days before the service, and you can change that number. The six-character check code is also the tool's own invention.</p>
+
+    <h2>Install and run</h2>
+    <pre tabindex="0">go build
+./supplier-voucher-service-confirmation -addr 127.0.0.1:8080 -data ./supplier-voucher-service-confirmation-data.json</pre>
+    <p>Then open <code>http://127.0.0.1:8080</code>. You need Go 1.25 or later. The tool uses the standard library only and has no other dependency. Everything is kept in one JSON file, readable only by your own user account. Back it up by copying the file.</p>
+
+    <h2>Scope and accuracy</h2>
+    <ul>
+      <li>It does <strong>not</strong> send WhatsApp messages, emails or SMS, and it never contacts any server. "Sent" and "confirmed" are your own records.</li>
+      <li>Suppliers cannot mark vouchers redeemed in the tool themselves. Their reply comes to you and you record it. A reply recorded without its check code is matched by voucher number alone, and the tool says so.</li>
+      <li>It works on one machine. Two computers do not share a register, and nothing syncs between devices.</li>
+      <li>It does not work out GST, VAT, TCS or any other tax on a bill. It compares the bill total with the agreed amount you typed. For hotel GST, see the <a href="https://sreenivas-sadhu-prabhakara.github.io/hotel-room-gst-rate-tax-invoice/">Hotel Room GST Rate &amp; Tax-Invoice Helper</a>.</li>
+      <li>It does not price tours or build itineraries. For those, see the <a href="https://sreenivas-sadhu-prabhakara.github.io/group-tour-per-pax-margin-calculator/">Group-Tour Per-Pax Margin Calculator</a> and the <a href="https://sreenivas-sadhu-prabhakara.github.io/itinerary-pdf-quote-builder/">Itinerary-to-PDF Quote Builder</a>.</li>
+      <li>The lists of what needs attention are worked out only from what you have recorded here. A bill you have not entered, or a reply you have not recorded, cannot appear in them.</li>
+    </ul>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>
